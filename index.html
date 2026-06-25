@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國立嘉義大學 | National Chiayi University</title>
+    <style>
+        /* 全域樣式設定 */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Hiragino Sans GB", "Microsoft JhengHei", sans-serif;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            line-height: 1.6;
+            color: #333;
+            background-color: #f9f9f9;
+        }
+
+        /* 導覽列 */
+        header {
+            background-color: #004d40; 
+            color: white;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px 20px;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #ffb300; 
+            text-decoration: none;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav ul li { margin-left: 20px; }
+
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-size: 1rem;
+            transition: color 0.3s;
+        }
+
+        nav ul li a:hover { color: #ffb300; }
+
+        /* 主視覺動態背景輪播區 */
+        .hero-carousel {
+            height: 50vh;
+            position: relative;
+            margin-top: 60px;
+            overflow: hidden;
+            background-color: #004d40;
+        }
+
+        .hero-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1.2s ease-in-out; /* 平滑淡入淡出時間 */
+            z-index: 1;
+        }
+
+        /* 半透明遮罩 */
+        .hero-slide::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 77, 64, 0.65); 
+        }
+
+        .hero-slide.active {
+            opacity: 1;
+            z-index: 2;
+        }
+
+        /* 主視覺文字置中疊加層 */
+        .hero-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 0 20px;
+            z-index: 3;
+        }
+
+        .hero-content h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .hero-content p {
+            font-size: 1.5rem;
+            color: #ffb300;
+            font-style: italic;
+            border-top: 2px solid #ffb300;
+            border-bottom: 2px solid #ffb300;
+            padding: 5px 20px;
+            margin-top: 15px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        /* 區塊通用樣式 */
+        .section {
+            padding: 80px 20px 60px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            color: #004d40;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 3px;
+            background-color: #ffb300;
+            margin: 10px auto 0 auto;
+        }
+
+        /* 關於嘉大區塊與校徽 */
+        .about-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .school-logo {
+            max-width: 150px;
+            height: auto;
+            margin-bottom: 15px;
+        }
+
+        .about-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+        .about-content h3 {
+            color: #004d40;
+            margin-bottom: 15px;
+            border-left: 4px solid #ffb300;
+            padding-left: 10px;
+        }
+
+        .about-content p {
+            margin-bottom: 15px;
+            text-align: justify;
+            color: #444;
+        }
+
+        .info-list {
+            list-style-type: none;
+            padding-left: 5px;
+        }
+        .info-list li {
+            margin-bottom: 10px;
+            position: relative;
+            padding-left: 20px;
+            color: #444;
+        }
+        .info-list li::before {
+            content: "■";
+            color: #004d40;
+            position: absolute;
+            left: 0;
+            font-size: 0.8rem;
+            top: 2px;
+        }
+
+        /* 活頁籤切換樣式 */
+        .tabs-container {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-top: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 25px;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 4px 4px 0 0;
+        }
+
+        .tab-btn.active {
+            color: #004d40;
+            border-bottom: 3px solid #004d40;
+            background-color: #e0f2f1;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-panel.active { display: block; }
+
+        .history-text {
+            text-align: justify;
+            text-indent: 2em;
+            margin-bottom: 15px;
+            color: #444;
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+
+        /* 圖片展示區樣式 */
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .gallery-item {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border-bottom: 4px solid #ffb300;
+            transition: transform 0.3s;
+            position: relative;
+        }
+
+        .clickable-card {
+            cursor: pointer;
+        }
+        .clickable-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 77, 64, 0.15);
+        }
+
+        .gallery-item img.main-img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .click-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 77, 64, 0.85);
+            color: #ffb300;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            border-radius: 20px;
+            z-index: 5;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .gallery-info {
+            padding: 15px;
+            min-height: 110px;
+        }
+
+        .gallery-info h4 {
+            color: #004d40;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+
+        .gallery-info p {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* 大圖彈出燈箱通用樣式 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 2000;
+            display: none; 
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+            padding: 40px 20px;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 1100px;
+            width: 100%;
+            border-radius: 12px;
+            padding: 30px;
+            position: relative;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.5);
+            animation: fadeIn 0.4s ease;
+        }
+
+        .map-modal-content {
+            max-width: 850px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #999;
+            cursor: pointer;
+            transition: color 0.3s;
+            border: none;
+            background: none;
+            z-index: 10;
+        }
+
+        .modal-close:hover { color: #333; }
+
+        .modal-title {
+            color: #004d40;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 2px solid #ffb300;
+            padding-bottom: 10px;
+        }
+
+        .modal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .modal-card {
+            background: #f5f5f5;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .modal-card img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .full-map-img {
+            width: 100%;
+            max-height: 75vh;
+            object-fit: contain;
+            display: block;
+            background: #f9f9f9;
+            border-radius: 6px;
+        }
+
+        .modal-desc {
+            padding: 12px;
+            background: white;
+        }
+
+        .modal-desc h5 {
+            color: #004d40;
+            font-size: 1.05rem;
+            margin-bottom: 5px;
+        }
+
+        .modal-desc p {
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        /* 圖書館專用雙欄圖片排版 */
+        .library-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(45%, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .library-item {
+            background: #fafafa;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .library-item img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .library-caption {
+            padding: 12px;
+            text-align: center;
+            background: #004d40;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* 校區網格 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-top: 4px solid #004d40;
+        }
+
+        .card h3 { color: #004d40; margin-bottom: 12px; }
+
+        footer {
+            background-color: #222;
+            color: #aaa;
+            text-align: center;
+            padding: 30px 20px;
+            margin-top: 60px;
+            font-size: 0.9rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media screen and (max-width: 768px) {
+            .nav-container { flex-direction: column; }
+            nav ul { margin-top: 10px; }
+            .modal-grid { grid-template-columns: 1fr; }
+            .library-gallery { grid-template-columns: 1fr; }
+            .tabs { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo">國立嘉義大學 NCYU</a>
+            <nav>
+                <ul>
+                    <li><a href="#about">關於嘉大</a></li>
+                    <li><a href="#brief-history">嘉大簡史</a></li>
+                    <li><a href="#gallery">校園導覽</a></li>
+                    <li><a href="#maps">校區平面圖</a></li>
+                    <li><a href="#campus">現今院系</a></li>
+                    <li><a href="#resources">圖書資源</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero-carousel">
+        <div class="hero-slide active" style="background-image: url('蘭潭校區門口.jpg');"></div>
+        <div class="hero-slide" style="background-image: url('NCYU_Sinmin_Campus030906.jpg');"></div>
+        <div class="hero-slide" style="background-image: url('民雄校區門口.jpg');"></div>
+        <div class="hero-slide" style="background-image: url('1063431.jpg');"></div>
+        
+        <div class="hero-content">
+            <h1>國立嘉義大學</h1>
+            <p>誠樸 · 力行 · 創新 · 服務</p>
+        </div>
+    </section>
+
+    <section id="about" class="section">
+        <div class="about-header">
+            <img src="images.png" alt="國立嘉義大學校徽" class="school-logo">
+            <h2 class="section-title" style="margin-bottom: 20px;">關於嘉大</h2>
+        </div>
+        
+        <div class="about-content">
+            <h3>學校簡介與宏觀規模</h3>
+            <p>國立嘉義大學（簡稱：嘉義大學、嘉大）是臺灣國立大學系統的核心成員校，校本部位於臺灣嘉義市。本校係於民國89年（西元2000年）由雲嘉地區具備數十年深厚根基的「國立嘉義技術學院」與「國立嘉義師範學院」兩所優秀學府整合創立。這項合併案不僅開創了台灣高等教育史上兩校成功整合的先河，更使嘉大一舉成為雲嘉南地區歷史最悠久、規模最宏偉的綜合性國立大學。</p>
+            <p>目前學校共設有蘭潭、林森、新民及民雄四大校區，總面積達百餘公頃。全校編制包含七大學院、數十個學系及研究所，擁有近萬名在校學生與數百位專任教授，建構出兼具精緻學術研究、跨領域產學合作與優質多元人文素養的現代化知識殿堂。</p>
+        </div>
+
+        <div class="about-content">
+            <h3>核心精神與校訓解析</h3>
+            <p>嘉義大學秉持<strong>「誠樸、力行、創新、服務」</strong>之校訓，致力培育具備全人素養、全球視野與在地關懷的卓越人才：</p>
+            <ul class="info-list">
+                <li><strong>誠樸：</strong>誠懇待人、崇尚樸實，培養學生腳踏實地與內斂正直的高尚品格。</li>
+                <li><strong>力行：</strong>身體力行、實事求是，強調理論與實務的結合，貫徹知行合一的精神。</li>
+                <li><strong>創新：</strong>勇於突破、與時俱進，激發學生的批判性思考與前瞻性的學術研究能量。</li>
+                <li><strong>服務：</strong>關懷社會、奉獻所學，將大學社會責任（USR）內化為校園核心價值。</li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="brief-history" class="section" style="background-color: #fff; padding-top: 40px;">
+        <h2 class="section-title">嘉大簡史</h2>
+        <div class="tabs-container">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab(event, 'tab-ncyu')">嘉大總論 (合校時期)</button>
+                <button class="tab-btn" onclick="switchTab(event, 'tab-jiati')">國立嘉義技術學院簡史</button>
+                <button class="tab-btn" onclick="switchTab(event, 'tab-jiashi')">國立嘉義師範學院簡史</button>
+            </div>
+
+            <div id="tab-ncyu" class="tab-panel active">
+                <p class="history-text">國立嘉義大學的誕生，是台灣高等教育發展史上的重要里程碑。民國89年（西元2000年）2月1日，原「國立嘉義技術學院」及原「國立嘉義師範學院」正式合併改制為「國立嘉義大學」。這項合併不仅打破了技職體系與師範體系的藩籬，更達成了資源共享、學術優勢互補的卓越成效。</p>
+                <p class="history-text">合校初期設有農學院、理工學院、管理學院、師範學院及人文藝術學院。隨後因應國家社會產業轉型與生物科技發展潮流，於民國93年成立「生命科學院」；更於民國105年正式成立「獸醫學院」，成為台灣南部極具代表性的醫學與生物產學研究重鎮。歷任校長帶領全校教職員工戮力經營，走過廿餘載，如今的嘉大已在農業科技、生技醫療、精緻商管、智慧理工、師資培育及人文創新等領域成果斐然，躍升為全方位發展的頂尖綜合大學。</p>
+            </div>
+            
+            <div id="tab-jiati" class="tab-panel">
+                <p class="history-text">原國立嘉義技術學院的歷史底蘊極為深厚，最早可追溯至日治時期民國8年（大正8年，西元1919年）創立的<strong>「臺灣公立嘉義農林學校」</strong>。這所學校正是台灣歷史上赫赫有名的 **KANO 棒球隊** 發源地，其奮戰不懈的精神至今仍深深烙印在校史中。台灣光復後，學校於民國34年改制為「臺灣省立嘉義農業職業學校」，繼而於民國54年升格為「臺灣省立嘉義農業專科學校」（簡稱嘉義農專），培育出無數支撐台灣農業經濟與綠色奇蹟的技術骨幹。</p>
+                <p class="history-text">隨著辦學規模與學術層次的不斷提升，學校於民國74年將行政中心與教學核心陸續遷至視野遼闊、環境優美的蘭潭校區現址。隨後於民國86年順利升格改制為「國立嘉義技術學院」，積極開創現代化科技農業與理工、管理學門。其百年傳承下來的堅實校風，成為後來嘉義大學農、理工、生命科學及獸醫學院最穩固的基石。</p>
+            </div>
+            
+            <div id="tab-jiashi" class="tab-panel">
+                <p class="history-text">原國立嘉義師範學院則是雲嘉南地區基礎教育師資的搖籃。學校創立於民國46年，初名為<strong>「臺灣省立嘉義師範學校」</strong>，校址座落於現今的林森校區，肩負起為國家培育優秀國民小學與幼稚園師資的崇高神聖使命。民國55年，學校升格改制為「臺灣省立嘉義師範專科學校」，引進更完備的師職培育學程，教學品質在全台享有極高聲譽。</p>
+                <p class="history-text">隨著台灣教育改革與高等教育普及，學校於民國76年升格為「臺灣省立嘉義師範學院」，並於民國80年改隸中央，易名為「國立嘉義師範學院」。為建構寬敞且充滿藝術氣息的永續校園，民國81年民雄校區正式落成啟用，師範、人文藝術等學系相繼進駐。半個世紀以來，其培育出的無數優秀教師在台灣各個角落開枝散葉，為教育界注入豐沛的愛與智慧，這份人文關懷也完美融入了今日嘉大的核心靈魂中。</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="gallery" class="section" style="background-color: #f4f4f4; max-width: 100%;">
+        <div style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+            <h2 class="section-title">校園風景與導覽</h2>
+            
+            <div class="image-gallery">
+                <div class="gallery-item clickable-card" onclick="openLandscapeModal('lan-tam')">
+                    <span class="click-badge">🔍 點擊看更多風景</span>
+                    <img src="蘭潭校區門口.jpg" alt="蘭潭校區正門" class="main-img">
+                    <div class="gallery-info">
+                        <h4>蘭潭校區 - 正門景致</h4>
+                        <p>校本部核心校區。點擊此卡片可延伸探索蘭潭校區的其他絕美校園地標風光！</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item clickable-card" onclick="openLandscapeModal('sin-min')">
+                    <span class="click-badge">🔍 點擊看更多風景</span>
+                    <img src="NCYU_Sinmin_Campus030906.jpg" alt="新民校區" class="main-img">
+                    <div class="gallery-info">
+                        <h4>新民校區 (前民生校區)</h4>
+                        <p>民國27年嘉農遷校至此。點擊探索管理學院與獸醫學院所在地的全新現代化校園風景！</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item clickable-card" onclick="openLandscapeModal('min-xiong')">
+                    <span class="click-badge">🔍 點擊看更多風景</span>
+                    <img src="民雄校區門口.jpg" alt="民雄校區門口" class="main-img">
+                    <div class="gallery-info">
+                        <h4>民雄校區 - 正門大氣風光</h4>
+                        <p>人文藝術與師範學院重鎮。點擊探索充滿朝氣的椰林正門、著名的生態鵝湖、行政大樓以及歷史照片！</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="maps" class="section" style="background-color: #fff;">
+        <h2 class="section-title">各校區平面圖導覽</h2>
+        <p style="text-align: center; color: #666; margin-top: -20px; margin-bottom: 30px;">點擊下方各校區地圖卡片，即可放大檢視詳細建築配置細節</p>
+        
+        <div class="image-gallery">
+            <div class="gallery-item clickable-card" onclick="openLandscapeModal('map-lantan')">
+                <span class="click-badge">🗺️ 點擊放大地圖</span>
+                <img src="images.jpg" alt="蘭潭校區平面圖" class="main-img">
+                <div class="gallery-info">
+                    <h4>蘭潭校區 · 平面配置圖</h4>
+                    <p>放大檢視理工、農、生命科學院、行政中心與運動場等精密分佈路線。</p>
+                </div>
+            </div>
+
+            <div class="gallery-item clickable-card" onclick="openLandscapeModal('map-minxiong')">
+                <span class="click-badge">🗺️ 點擊放大地圖</span>
+                <img src="1080727-民雄平面圖修改.jpg" alt="民雄校區平面圖" class="main-img">
+                <div class="gallery-info">
+                    <h4>民雄校區 · 平面配置圖</h4>
+                    <p>放大檢視師範、人文藝術學院、行政大樓、創意大樓及宿舍群位置。</p>
+                </div>
+            </div>
+
+            <div class="gallery-item clickable-card" onclick="openLandscapeModal('map-xinmin')">
+                <span class="click-badge">🗺️ 點擊放大地圖</span>
+                <img src="新民校區平面圖 (1).jpg" alt="新民校區平面圖" class="main-img">
+                <div class="gallery-info">
+                    <h4>新民校區 · 平年配置圖</h4>
+                    <p>放大檢視管理學院、獸醫學院、圖書分館以及周邊主要道路與機車棚指引。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <div id="modal-lan-tam" class="modal-overlay" onclick="closeLandscapeModal('lan-tam')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeLandscapeModal('lan-tam')">&times;</button>
+            <h3 class="modal-title">蘭潭校區 · 更多校園風景</h3>
+            <div class="modal-grid">
+                <div class="modal-card">
+                    <img src="數位人文期末.jpg" alt="蘭潭校區鐘樓">
+                    <div class="modal-desc">
+                        <h5>精神鐘樓與 KANO 紀念園區</h5>
+                        <p>美麗的花海環繞著精緻的鐘樓，前方巨大的KANO棒球雕塑彰顯著「天下嘉農」不屈不撓的精神底蘊。</p>
+                    </div>
+                </div>
+                <div class="modal-card">
+                    <img src="IMG_2399_1.jpg" alt="蘭潭校區沁心池">
+                    <div class="modal-desc">
+                        <h5>蘭潭校區 - 沁心池秘境</h5>
+                        <p>優美恬靜的生態池，九曲木棧道與古樸涼亭交織，是嘉大師生休憩放鬆的絕佳空間。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-sin-min" class="modal-overlay" onclick="closeLandscapeModal('sin-min')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeLandscapeModal('sin-min')">&times;</button>
+            <h3 class="modal-title">新民校區 · 更多校園風景</h3>
+            <div class="modal-grid">
+                <div class="modal-card">
+                    <img src="新民校區景觀.jpg" alt="新民校區景觀一">
+                    <div class="modal-desc">
+                        <h5>新民校區 - 綠意盎然的校園步道</h5>
+                        <p>校區內規劃完善的林蔭大道與植栽造景，為繁忙的商管與獸醫學子提供舒適寧靜的漫步環境。</p>
+                    </div>
+                </div>
+                <div class="modal-card">
+                    <img src="新民校區景觀2.jpg" alt="嘉大獸醫學院大樓">
+                    <div class="modal-desc">
+                        <h5>新民校區 - 獸醫學院大樓</h5>
+                        <p>民國105年8月正式成立，為國內大學第四所獸醫學院。大樓設計現代且專業，涵蓋獸醫系與附屬動物醫院等核心產學基地。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-min-xiong" class="modal-overlay" onclick="closeLandscapeModal('min-xiong')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeLandscapeModal('min-xiong')">&times;</button>
+            <h3 class="modal-title">民雄校區 · 校園風景與歷史回顧</h3>
+            <div class="modal-grid">
+                <div class="modal-card">
+                    <img src="民雄風景.jpg" alt="民雄校區鵝湖">
+                    <div class="modal-desc">
+                        <h5>民雄校區 - 生態鵝湖景致</h5>
+                        <p>如詩如畫的綠意湖畔，湖面波光粼粼、林蔭環繞，黑天鵝與大白鵝在此自在優游。</p>
+                    </div>
+                </div>
+                <div class="modal-card">
+                    <img src="民雄風景二.jpg" alt="民雄校區行政大樓">
+                    <div class="modal-desc">
+                        <h5>民雄校區 - 行政大樓與廣場</h5>
+                        <p>氣勢巍峨且充滿人文藝術氣息的行政核心建築，前方開闊的紅磚廣場記錄著無數師範學院時期的榮耀記憶。</p>
+                    </div>
+                </div>
+                <div class="modal-card" style="border: 2px dashed #ffb300;">
+                    <img src="轉型時期照片2_民國80年易名國立嘉義師範學院.jpg" alt="早期的民雄校區舊校門">
+                    <div class="modal-desc">
+                        <h5 style="color: #b37400;">📜 歷史回顧：轉型時期舊校門</h5>
+                        <p>見證民國80年易名為「國立嘉義師範學院」時的珍貴歷史照片，古典的拱門造型牌樓散發著濃郁的學術歷史底蘊。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-map-lantan" class="modal-overlay" onclick="closeLandscapeModal('map-lantan')">
+        <div class="modal-content map-modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeLandscapeModal('map-lantan')">&times;</button>
+            <h3 class="modal-title">蘭潭校區 導覽平面圖</h3>
+            <img src="images.jpg" alt="蘭潭校區平面圖大圖" class="full-map-img">
+        </div>
+    </div>
+
+    <div id="modal-map-minxiong" class="modal-overlay" onclick="closeLandscapeModal('map-minxiong')">
+        <div class="modal-content map-modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeLandscapeModal('map-minxiong')">&times;</button>
+            <h3 class="modal-title">民雄校區 導覽平面圖</h3>
+            <img src="1080727-民雄平面圖修改.jpg" alt="民雄校區平面圖大圖" class="full-map-img">
+        </div>
+    </div>
+
+    <div id="modal-map-xinmin" class="modal-overlay" onclick="closeLandscapeModal('map-xinmin')">
+        <div class="modal-content map-modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeLandscapeModal('map-xinmin')">&times;</button>
+            <h3 class="modal-title">新民校區 導覽平面圖</h3>
+            <img src="新民校區平面圖 (1).jpg" alt="新民校區平面圖大圖" class="full-map-img">
+        </div>
+    </div>
+
+
+    <section id="campus" class="section" style="background-color: #f0f5f4;">
+        <div style="max-width: 1200px; margin: 0 auto;">
+            <h2 class="section-title">現今院系規劃</h2>
+            <div class="grid">
+                <div class="card">
+                    <h3>🏫 四大校區</h3>
+                    <p>蘭潭校區、林森校區、新民校區、民雄校區。</p>
+                </div>
+                <div class="card">
+                    <h3>🎓 七大學院領域</h3>
+                    <p>設有師範、人文藝術、管理、農、理工、生命科學及獸醫學院等七個學院。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="resources" class="section" style="background-color: #fff;">
+        <h2 class="section-title">圖書與附屬資源</h2>
+        <div class="about-content">
+            <h3>📚 圖書館館藏概況</h3>
+            <p>圖書館成立於 1921 年，目前全館擁有約 213 萬餘冊豐沛館藏。</p>
+            <div class="library-gallery">
+                <div class="library-item">
+                    <img src="數位人文蘭潭照片.jpg" alt="蘭潭圖書館">
+                    <div class="library-caption">蘭潭校區圖書總館</div>
+                </div>
+                <div class="library-item">
+                    <img src="民雄圖書館.jpg" alt="民雄圖書館">
+                    <div class="library-caption">民雄校區圖書分館</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>國立嘉義大學 National Chiayi University</p>
+        <p>版權所有 © 2026 國立嘉義大學. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // 頁籤切換
+        function switchTab(event, tabId) {
+            const panels = document.querySelectorAll('.tab-panel');
+            panels.forEach(panel => panel.classList.remove('active'));
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        // 開啟燈箱
+        function openLandscapeModal(campusKey) {
+            document.getElementById('modal-' + campusKey).style.display = 'flex';
+            document.body.style.overflow = 'hidden'; 
+        }
+
+        // 關閉燈箱
+        function closeLandscapeModal(campusKey) {
+            document.getElementById('modal-' + campusKey).style.display = 'none';
+            document.body.style.overflow = 'auto'; 
+        }
+
+        // 主視覺頂部背景自動輪播邏輯 (已擴展支援 4 張圖)
+        let currentHeroSlide = 0;
+        const heroSlides = document.querySelectorAll('.hero-slide');
+        
+        function autoPlayHero() {
+            heroSlides[currentHeroSlide].classList.remove('active');
+            currentHeroSlide = (currentHeroSlide + 1) % heroSlides.length;
+            heroSlides[currentHeroSlide].classList.add('active');
+        }
+        
+        // 設定每 4.5 秒自動切換一次背景
+        setInterval(autoPlayHero, 4500);
+    </script>
+</body>
+</html>
